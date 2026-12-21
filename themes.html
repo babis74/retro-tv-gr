@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RETRO TV ΕΛΛΑΔΑ - Επιλογή θέματος</title>
+<script src="rtv-themes.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#07090e;color:#eee;font-family:"Courier New",monospace;padding:18px}
+  h1{color:#4dff4d;letter-spacing:.15em;font-size:clamp(20px,5vw,34px);margin:0 0 4px;text-shadow:0 0 10px #0f0}
+  p.sub{color:#999;margin:0 0 18px;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;max-width:1100px}
+  .card{background:#10141e;border:2px solid #232a3b;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .card.on{border-color:#4dff4d;box-shadow:0 0 16px rgba(77,255,77,.25)}
+  .sw{display:flex;gap:6px;height:34px}
+  .sw span{flex:1;border-radius:6px;border:1px solid rgba(255,255,255,.12)}
+  .card h2{margin:0;font-size:16px;color:#ffd400}
+  .card p{margin:0;color:#aaa;font-size:12px;line-height:1.5;flex:1}
+  .card button{padding:11px;border-radius:9px;border:1px solid #e0405a;background:#b00020;color:#fff;font:bold 14px "Courier New",monospace;cursor:pointer}
+  .card.on button{background:#1f6b2a;border-color:#4dff4d}
+  .back{display:inline-block;margin-top:18px;color:#ffd400}
+</style>
+</head>
+<body>
+<h1>ΕΠΙΛΟΓΗ ΘΕΜΑΤΟΣ</h1>
+<p class="sub">Διάλεξε εμφάνιση. Τα κανάλια, το πρόγραμμα και τα βίντεο είναι τα ίδια σε όλα. Η επιλογή σου θυμάται. Μπορείς να την αλλάξεις όποτε θες (πλήκτρο T ή κουμπί ΘΕΜΑ / ⚙).</p>
+<div class="grid" id="grid"></div>
+<a class="back" href="#" id="back">← Επιστροφή στην τηλεόραση</a>
+<script>
+(function () {
+  var cur = localStorage.getItem('retrotv_gr_theme') || 'classic';
+  var list = window.RTV_THEMES || [];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  document.getElementById('grid').innerHTML = list.map(function (t) {
+    var sw = (t.colors && t.colors.length ? t.colors : ['#222']).map(function (c) { return '<span style="background:' + c + '"></span>'; }).join('');
+    return '<div class="card' + (t.slug === cur ? ' on' : '') + '"><div class="sw">' + sw + '</div><h2>' + esc(t.name) + '</h2><p>' + esc(t.desc || '') +
+      '</p><button data-slug="' + t.slug + '">' + (t.slug === cur ? '✔ ΕΝΕΡΓΟ - άνοιγμα' : 'ΕΠΙΛΟΓΗ') + '</button></div>';
+  }).join('');
+  function open(slug) {
+    localStorage.setItem('retrotv_gr_theme', slug);
+    var t = list.filter(function (x) { return x.slug === slug; })[0];
+    location.href = t ? t.file : 'index.html';
+  }
+  document.getElementById('grid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-slug]'); if (b) open(b.dataset.slug);
+  });
+  document.getElementById('back').addEventListener('click', function (e) { e.preventDefault(); open(cur); });
+})();
+</script>
+</body>
+</html>

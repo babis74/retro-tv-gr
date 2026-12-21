@@ -1,0 +1,9 @@
+# RETRO TV ΕΛΛΑΔΑ - χειροκίνητες πηγές (προαιρετικό, αλλά δίνει τα καλύτερα αποτελέσματα)
+# Μορφή:        δεκαετία | κατηγορία | σύνδεσμος
+# Δεκαετίες:    1970, 1980, 1990, 2000
+# Κατηγορίες:   Shows (Εκπομπές), Kids (Παιδικά), Horror (Τρόμου & Sci-Fi), Sports (Αθλητικά),
+#               Music (Μουσική), Movies (Ταινίες), Docs (Ντοκιμαντέρ & Ειδήσεις)
+# Σύνδεσμοι:    YouTube playlist, YouTube κανάλι (με /videos στο τέλος), Dailymotion playlist ή χρήστης
+# Παραδείγματα (αφαίρεσε το # για να ισχύσουν):
+# 1980 | Shows | https://www.youtube.com/playlist?list=XXXXXXXXXXXX
+# 1990 | Kids  | https://www.youtube.com/@onoma_kanaliou/videos

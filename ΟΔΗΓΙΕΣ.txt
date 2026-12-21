@@ -1,0 +1,6 @@
+RETRO TV ΕΛΛΑΔΑ - ενημέρωση (θέματα + διαλείμματα + OSD + προστασία από YouTube overlays)
+
+1) Αντιγραφή:   unzip -o retro-tv-gr-update.zip -d ~/retro-tv-gr
+2) Διαλείμματα: cd ~/retro-tv-gr && python3 build_bumpers.py     (προαιρετικό, 10-25 λεπτά)
+3) Εκκίνηση:    ~/retro-tv-gr/start.sh        (ή ~/retro-tv-gr/start_lan.sh για κινητό στο ίδιο Wi-Fi)
+4) Θέμα:        πλήκτρο T, κουμπί ΘΕΜΑ…, ή το πλωτό ⚙ στα θέματα-σχέδια, ή http://localhost:8081/themes.html

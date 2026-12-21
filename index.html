@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RETRO TV ΕΛΛΑΔΑ</title>
+<script src="rtv-themes.js"></script>
+<script>
+(function () { try {
+  var q = new URLSearchParams(location.search).get('theme');
+  if (q) localStorage.setItem('retrotv_gr_theme', q);
+  var t = localStorage.getItem('retrotv_gr_theme');
+  if (t && t !== 'classic') {
+    var f = (window.RTV_THEMES || []).filter(function (x) { return x.slug === t; })[0];
+    if (f) location.replace(f.file);
+  }
+} catch (e) {} })();
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c0a57">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div id="tv" class="d1970">
+  <div id="nav">
+
+    <div id="side-l"><div id="decs"></div></div>
+
+    <div id="stage">
+      <div id="bar-top" class="bar">
+        <span id="chNum">--</span>
+        <span id="chFav"></span>
+        <span id="chName">RETRO TV ΕΛΛΑΔΑ</span>
+        <span id="chDec"></span>
+        <span id="clock"></span>
+      </div>
+
+      <div id="screen">
+        <div id="guide"></div>
+        <div id="scan"></div>
+      </div>
+
+      <div id="bar-bottom" class="bar">
+        <div class="row np">
+          <span class="lbl">ΤΩΡΑ ΠΑΙΖΕΙ</span>
+          <span id="npTitle" class="title"></span>
+          <span id="npTime" class="time"></span>
+        </div>
+        <div class="prog"><div id="progFill"></div></div>
+        <div class="row">
+          <span class="lbl">ΕΠΟΜΕΝΟ</span>
+          <span id="n1" class="title"></span>
+        </div>
+        <div class="row">
+          <span class="lbl">ΜΕΤΑ</span>
+          <span id="n2" class="title"></span>
+        </div>
+      </div>
+
+      <div id="remote">
+        <button data-act="dec-">◀ ΔΕΚ</button>
+        <button data-act="dec+">ΔΕΚ ▶</button>
+        <button data-act="ch-">CH ▼</button>
+        <button data-act="ch+">CH ▲</button>
+        <button data-act="guide">ΟΔΗΓΟΣ</button>
+        <button data-act="fav">★</button>
+        <button data-act="favonly">★ ΜΟΝΟ</button>
+        <button data-act="info">ΜΠΑΡΕΣ</button>
+        <button data-act="mute">ΣΙΓΑΣΗ</button>
+        <button data-act="cc">ΥΠΟΤΙΤΛΟΙ</button>
+        <button data-act="cclang">ΥΠ: ΕΛ</button>
+        <button data-act="full">ΠΛΗΡΗΣ</button>
+        <button data-act="remote">ΧΕΙΡΙΣΤΗΡΙΟ</button>
+        <button data-act="theme">ΘΕΜΑ…</button>
+      </div>
+    </div>
+
+    <div id="side-r"><div id="cats"></div></div>
+
+  </div>
+</div>
+
+<div id="rc">
+  <button class="pw" data-act="power">⏻</button>
+  <div class="g">
+    <button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button>
+    <button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button>
+    <button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button>
+    <button data-act="fav">★</button><button data-d="0">0</button><button data-act="info">i</button>
+  </div>
+  <div class="g2">
+    <button data-act="dec-">◀ ΔΕΚ</button><button data-act="dec+">ΔΕΚ ▶</button>
+    <button data-act="ch+">CH ▲</button><button data-act="vol+">VOL +</button>
+    <button data-act="ch-">CH ▼</button><button data-act="vol-">VOL −</button>
+  </div>
+  <div class="g2">
+    <button data-act="mute">ΣΙΓΑΣΗ</button><button data-act="guide">ΟΔΗΓΟΣ</button>
+    <button data-act="cc">ΥΠΟΤΙΤΛΟΙ</button><button data-act="theme">ΘΕΜΑ…</button>
+  </div>
+</div>
+
+<div id="power">
+  <h1>RETRO TV ΕΛΛΑΔΑ</h1>
+  <button id="pwr">⏻ ΕΝΑΡΞΗ</button>
+  <p>←/→: δεκαετία · ↑/↓: κατηγορία · 1-7: κατηγορία με αριθμό · +/−: ένταση · G: οδηγός · S: αγαπημένο ★ · V: μόνο αγαπημένα · C: υπότιτλοι · T: θέμα · I: μπάρες · M: σίγαση · F: πλήρης οθόνη · R: τηλεχειριστήριο · P: κλείσιμο</p>
+</div>
+<script src="config.js"></script>
+<script src="rtv-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+yt-dlp
+cache/
+cache_gr/
+backup_before_themes/
+*.backup.*
+*.log
+server.pid
+server.log
+*.tmp.json
+*.zip
+__pycache__/
+node_modules/

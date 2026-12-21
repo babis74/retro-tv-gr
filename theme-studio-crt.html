@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ΑΡΧΕΙΟ VHS TIME MACHINE | Studio Broadcast UI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Share Tech Mono, VT323, Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --crt-green: #39ff14;
+            --crt-amber: #ffb000;
+            --crt-cyan: #00f0ff;
+            --crt-red: #ff2a55;
+            --chassis-dark: #141519;
+            --chassis-panel: #1c1e24;
+            --chassis-border: #2c303a;
+        }
+
+        body {
+            background-color: #0b0c0e;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #1d2029 0%, #0b0c0e 70%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-vfd {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .font-osd {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Tactile Hardware Chassis & Buttons */
+        .hardware-chassis {
+            background: linear-gradient(145deg, #1e2026, #131418);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.85),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.6);
+            border: 1px solid #2d313c;
+        }
+
+        .wood-trim {
+            background: linear-gradient(90deg, #3a2314 0%, #52321d 20%, #3d2414 50%, #4e2f1b 80%, #2d1a0e 100%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -1px 0 rgba(0,0,0,0.6);
+        }
+
+        .tactile-btn {
+            background: linear-gradient(180deg, #2a2d36 0%, #1f2128 100%);
+            border: 1px solid #383c47;
+            box-shadow: 
+                0 3px 0 #0e0f12,
+                0 4px 6px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.12);
+            transition: all 0.08s ease;
+        }
+
+        .tactile-btn:active, .tactile-btn.pressed {
+            transform: translateY(2px);
+            box-shadow: 
+                0 1px 0 #0e0f12,
+                0 2px 3px rgba(0,0,0,0.5),
+                inset 0 1px 2px rgba(0,0,0,0.6);
+        }
+
+        .tactile-btn-active-amber {
+            background: linear-gradient(180deg, #423315 0%, #2b210d 100%);
+            border-color: #ffb000;
+            color: #ffb000;
+            box-shadow: 
+                0 2px 0 #0e0f12,
+                0 0 12px rgba(255, 176, 0, 0.25),
+                inset 0 1px 0 rgba(255, 176, 0, 0.3);
+        }
+
+        .tactile-btn-active-red {
+            background: linear-gradient(180deg, #4a1522 0%, #2e0c14 100%);
+            border-color: #ff2a55;
+            color: #ff6b88;
+            box-shadow: 
+                0 2px 0 #0e0f12,
+                0 0 12px rgba(255, 42, 85, 0.3),
+                inset 0 1px 0 rgba(255, 42, 85, 0.3);
+        }
+
+        /* VFD Display Panel */
+        .vfd-screen {
+            background-color: #071314;
+            background-image: radial-gradient(rgba(0, 240, 255, 0.07) 1px, transparent 0);
+            background-size: 4px 4px;
+            border: 2px solid #162226;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255,255,255,0.08);
+        }
+
+        .vfd-glow-cyan {
+            color: #00f0ff;
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+        }
+
+        .vfd-glow-amber {
+            color: #ffb000;
+            text-shadow: 0 0 8px rgba(255, 176, 0, 0.6);
+        }
+
+        .vfd-glow-green {
+            color: #39ff14;
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+        }
+
+        /* CRT Monitor Bezel & Effects */
+        .crt-bezel {
+            background: radial-gradient(circle at center, #23262e 0%, #121317 100%);
+            box-shadow: 
+                inset 0 0 30px rgba(0,0,0,0.9),
+                0 0 0 2px #0a0b0d,
+                0 0 0 4px #2c303a;
+        }
+
+        .crt-screen-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.25rem;
+            box-shadow: inset 0 0 45px rgba(0,0,0,0.85);
+        }
+
+        /* Scanlines Overlay */
+        .crt-scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.38) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.04),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.04)
+            );
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* Glass Curve Reflection */
+        .crt-reflection {
+            background: radial-gradient(
+                ellipse at 30% 20%,
+                rgba(255, 255, 255, 0.09) 0%,
+                rgba(255, 255, 255, 0.02) 40%,
+                transparent 70%
+            );
+            pointer-events: none;
+        }
+
+        .crt-vignette {
+            box-shadow: inset 0 0 60px rgba(0,0,0,0.75);
+            pointer-events: none;
+        }
+
+        /* OSD Text Shadow */
+        .osd-text {
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.9), -1px -1px 0px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #131418;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #323642;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5163;
+        }
+
+        @keyframes pulse-rec {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+        .animate-rec {
+            animation: pulse-rec 1.4s infinite;
+        }
+
+        @keyframes static-flash {
+            0% { opacity: 0.95; }
+            50% { opacity: 0.3; }
+            100% { opacity: 0; }
+        }
+        .channel-switch-flash {
+            animation: static-flash 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4 lg:p-6 select-none">
+
+    <!-- Top Studio Header Bar -->
+    <header class="max-w-7xl w-full mx-auto mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl hardware-chassis">
+        <div class="flex items-center gap-3">
+            <!-- Retro Reel Icon -->
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500/20 to-red-600/20 border border-amber-500/40 flex items-center justify-center shadow-inner">
+                <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <circle cx="8" cy="12" r="2.5" />
+                    <circle cx="16" cy="12" r="2.5" />
+                    <path d="M10.5 12h3" />
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-vfd text-lg sm:text-xl tracking-wider text-amber-400 font-bold">ΑΡΧΕΙΟ VHS TIME MACHINE</h1>
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-vfd bg-red-950/80 text-red-400 border border-red-500/40">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-rec"></span> PLAY ▶ SP
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Ψηφιακή Αναβίωση Ελληνικής Τηλεόρασης & Αρχειακού Υλικού</p>
+            </div>
+        </div>
+
+        <!-- Live Studio Telemetry & Clock -->
+        <div class="flex items-center gap-3 sm:gap-5">
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg vfd-screen">
+                <span class="text-[11px] font-vfd text-slate-400">ΣΗΜΑ:</span>
+                <span class="text-xs font-vfd vfd-glow-green">UHF CH-34 PAL-B</span>
+            </div>
+            <div class="px-3.5 py-1.5 rounded-lg vfd-screen flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff]"></span>
+                <span id="live-clock" class="font-vfd text-base sm:text-lg vfd-glow-cyan tracking-widest">10:25 μ.μ.</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Studio Console Grid -->
+    <main class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+        
+        <!-- LEFT COLUMN: Time Machine Decade Selector & Tape Deck Status (3 cols on lg) -->
+        <aside class="lg:col-span-3 flex flex-col gap-4">
+            <!-- Decade Selector Module -->
+            <section class="rounded-2xl hardware-chassis overflow-hidden">
+                <div class="wood-trim h-2 w-full"></div>
+                <div class="p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-vfd uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            ΕΠΙΛΟΓΗ ΔΕΚΑΕΤΙΑΣ
+                        </span>
+                        <span id="decade-badge" class="font-vfd text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/40">1980s</span>
+                    </div>
+
+                    <!-- 2x2 Grid on mobile, vertical stack on desktop -->
+                    <div id="decade-list" class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VHS Cassette Deck Telemetry (Hidden on small mobile, visible md+) -->
+            <section class="hidden md:block rounded-2xl hardware-chassis p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-vfd uppercase tracking-widest text-slate-400">ΚΑΤΑΣΤΑΣΗ ΚΑΣΕΤΑΣ</span>
+                    <span class="text-[11px] font-vfd text-emerald-400">HI-FI STEREO</span>
+                </div>
+                <div class="vfd-screen rounded-xl p-3 space-y-2.5">
+                    <div class="flex justify-between items-center text-xs font-vfd">
+                        <span class="text-slate-400">ΤΥΠΟΣ:</span>
+                        <span class="vfd-glow-amber">VHS E-180 PAL</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs font-vfd">
+                        <span class="text-slate-400">TRACKING:</span>
+                        <span id="tracking-status" class="vfd-glow-green">AUTO LOCKED</span>
+                    </div>
+                    <!-- Animated Tape Reels -->
+                    <div class="pt-1 flex items-center justify-around border-t border-cyan-950/60">
+                        <div class="flex flex-col items-center gap-1">
+                            <div class="w-9 h-9 rounded-full border-2 border-dashed border-cyan-500/60 flex items-center justify-center animate-spin" style="animation-duration: 6s;">
+                                <div class="w-3 h-3 rounded-full bg-cyan-500/30 border border-cyan-400"></div>
+                            </div>
+                            <span class="text-[10px] font-vfd text-slate-500">SUPPLY</span>
+                        </div>
+                        <div class="text-center font-vfd">
+                            <div class="text-[10px] text-slate-500">COUNTER</div>
+                            <div id="tape-counter" class="text-sm vfd-glow-cyan">01:26:31</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <div class="w-9 h-9 rounded-full border-2 border-dashed border-cyan-500/60 flex items-center justify-center animate-spin" style="animation-duration: 4s;">
+                                <div class="w-3 h-3 rounded-full bg-cyan-500/30 border border-cyan-400"></div>
+                            </div>
+                            <span class="text-[10px] font-vfd text-slate-500">TAKE-UP</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- CENTER COLUMN: CRT TV Monitor + VFD EPG + Tactile Control Deck (6 cols on lg) -->
+        <section class="lg:col-span-6 flex flex-col gap-4">
+            
+            <!-- CRT Television Set Frame -->
+            <div id="tv-wrapper" class="rounded-3xl hardware-chassis p-3 sm:p-5 crt-bezel relative">
+                
+                <!-- Top TV Bezel Header -->
+                <div class="flex items-center justify-between px-2 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <span id="tv-ch-badge" class="font-vfd font-bold text-sm sm:text-base px-2.5 py-0.5 rounded bg-red-600 text-white shadow-[0_0_10px_rgba(220,38,38,0.6)]">
+                            4
+                        </span>
+                        <h2 id="tv-ch-title" class="font-vfd text-base sm:text-lg tracking-wider text-amber-400 uppercase">
+                            ΑΘΛΗΤΙΚΑ
+                        </h2>
+                        <button id="fav-star-indicator" onclick="toggleFavoriteCurrent()" title="Προσθήκη στα Αγαπημένα" class="text-slate-500 hover:text-amber-400 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3 font-vfd text-xs sm:text-sm">
+                        <span id="tv-decade-label" class="text-cyan-400">1980s</span>
+                        <span class="text-slate-600">|</span>
+                        <span id="tv-time-label" class="text-slate-300">10:25 μ.μ.</span>
+                    </div>
+                </div>
+
+                <!-- 4:3 CRT Viewport -->
+                <div id="crt-viewport" class="crt-screen-container aspect-[4/3] w-full bg-black border-4 border-[#0b0c0f]">
+                    <!-- Interactive Animated Broadcast Canvas -->
+                    <canvas id="broadcast-canvas" class="w-full h-full block"></canvas>
+
+                    <!-- Letterbox Bars Overlay (Toggled by ΜΠΑΡΕΣ) -->
+                    <div id="letterbox-top" class="hidden absolute top-0 left-0 right-0 h-[11%] bg-black z-10 transition-all"></div>
+                    <div id="letterbox-bottom" class="hidden absolute bottom-0 left-0 right-0 h-[11%] bg-black z-10 transition-all"></div>
+
+                    <!-- Channel Station Watermark (Top Left) -->
+                    <div id="station-watermark" class="absolute top-4 left-5 z-20 font-vfd text-lg sm:text-2xl font-bold text-white/60 tracking-widest osd-text pointer-events-none">
+                        ΕΤ2
+                    </div>
+
+                    <!-- Archive Watermark (Top Right) -->
+                    <div class="absolute top-4 right-5 z-20 text-right font-osd text-base sm:text-xl leading-tight text-yellow-300/90 osd-text pointer-events-none">
+                        <div>ΑΡΧΕΙΟ</div>
+                        <div>VHS TIME MACHINE</div>
+                    </div>
+
+                    <!-- OSD Channel / Volume Feedback Banner -->
+                    <div id="osd-banner" class="hidden absolute top-14 left-5 z-30 font-osd text-2xl sm:text-3xl text-[#39ff14] osd-text bg-black/50 px-3 py-1 rounded">
+                        CH 04 - ΑΘΛΗΤΙΚΑ
+                    </div>
+
+                    <!-- Mute / Volume OSD Indicator -->
+                    <div id="mute-osd" class="hidden absolute bottom-16 right-5 z-30 font-osd text-xl sm:text-2xl text-red-400 bg-black/75 border border-red-500/50 px-3 py-1 rounded flex items-center gap-2">
+                        <span>🔇 ΣΙΓΑΣΗ</span>
+                    </div>
+
+                    <!-- Retro Greek Closed Captions / Subtitles -->
+                    <div class="absolute bottom-4 sm:bottom-6 inset-x-4 sm:inset-x-10 z-20 flex justify-center pointer-events-none">
+                        <div id="subtitle-box" class="bg-black/80 text-white/95 font-sans text-xs sm:text-base md:text-lg px-3.5 py-1.5 rounded leading-snug text-center max-w-lg shadow-lg border border-white/10">
+                            ...και ανέλαβε την επιτήρηση του Γκάλη που δεν έχει πρόβλημα και με τον Κόκος...
+                        </div>
+                    </div>
+
+                    <!-- Channel Switch Static Flash Overlay -->
+                    <div id="static-flash" class="hidden absolute inset-0 bg-white/80 z-30 pointer-events-none"></div>
+
+                    <!-- Scanlines & Glass Curvature Overlays -->
+                    <div id="scanlines-layer" class="crt-scanlines absolute inset-0 z-20"></div>
+                    <div class="crt-reflection absolute inset-0 z-20"></div>
+                    <div class="crt-vignette absolute inset-0 z-20"></div>
+                </div>
+
+                <!-- Bottom TV Branding & Power LED -->
+                <div class="flex items-center justify-between px-3 pt-3">
+                    <div class="flex items-center gap-2">
+                        <span id="power-led" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                        <span class="text-[10px] font-vfd tracking-widest text-slate-500">TRINITRON STUDIO MONITOR // PAL-G</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VFD Program Telemetry Panel (ΤΩΡΑ ΠΑΙΖΕΙ / ΕΠΟΜΕΝΟ / ΜΕΤΑ) -->
+            <div class="rounded-2xl hardware-chassis p-3.5 sm:p-4">
+                <div class="vfd-screen rounded-xl p-3.5 sm:p-4 space-y-3">
+                    <!-- NOW PLAYING -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-vfd font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                                    ΤΩΡΑ ΠΑΙΖΕΙ
+                                </span>
+                                <h3 id="epg-now-title" class="font-vfd text-sm sm:text-base md:text-lg vfd-glow-green truncate max-w-[230px] sm:max-w-xs md:max-w-sm">
+                                    Τελικός EUROBASKET 1987 - Ελλάδα vs ΕΣΣΔ
+                                </h3>
+                            </div>
+                            <span id="epg-now-time" class="font-vfd text-xs sm:text-sm vfd-glow-cyan">
+                                26:31 / 1:16:00 (-49:28)
+                            </span>
+                        </div>
+                        <!-- Phosphor Progress Bar -->
+                        <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-cyan-900/50 p-0.5">
+                            <div id="epg-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-[#39ff14] to-cyan-400 rounded-full shadow-[0_0_10px_#39ff14] transition-all duration-500" style="width: 35%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- NEXT & LATER -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-cyan-950/80 text-xs sm:text-sm font-vfd">
+                        <div class="flex items-start gap-2">
+                            <span class="text-amber-400 shrink-0">ΕΠΟΜΕΝΟ:</span>
+                            <span id="epg-next-title" class="text-slate-200 truncate">11:15 μ.μ. Η Ιστορία του Ελληνικού Ποδοσφαίρου</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="text-amber-400/80 shrink-0">ΜΕΤΑ:</span>
+                            <span id="epg-later-title" class="text-slate-300 truncate">11:16 μ.μ. Άρης - Μπάσκετ 1986-87 (3:42)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tactile Control Deck Buttons -->
+                <div class="mt-3.5 pt-3 border-t border-slate-800/80">
+                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                        <button onclick="prevDecade()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-amber-400 flex items-center justify-center gap-1">
+                            <span>◄</span><span>ΔΕΚ</span>
+                        </button>
+                        <button onclick="nextDecade()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-amber-400 flex items-center justify-center gap-1">
+                            <span>ΔΕΚ</span><span>►</span>
+                        </button>
+                        <button onclick="prevChannel()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-cyan-400 flex items-center justify-center gap-1">
+                            <span>CH</span><span>▼</span>
+                        </button>
+                        <button onclick="nextChannel()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-cyan-400 flex items-center justify-center gap-1">
+                            <span>CH</span><span>▲</span>
+                        </button>
+                        <button onclick="toggleGuideModal()" class="tactile-btn col-span-2 sm:col-span-1 rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-cyan-300 hover:text-cyan-200 flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                            <span>ΟΔΗΓΟΣ</span>
+                        </button>
+
+                        <button id="btn-fav-toggle" onclick="toggleFavoriteCurrent()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-amber-400 flex items-center justify-center gap-1">
+                            <span id="btn-fav-star">★</span>
+                        </button>
+                        <button id="btn-fav-only" onclick="toggleFavOnlyFilter()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-amber-400 flex items-center justify-center gap-1">
+                            <span>★ ΜΟΝΟ</span>
+                        </button>
+                        <button id="btn-bars" onclick="toggleBars()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-amber-400 flex items-center justify-center">
+                            ΜΠΑΡΕΣ
+                        </button>
+                        <button id="btn-mute" onclick="toggleMute()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-red-400 flex items-center justify-center">
+                            ΣΙΓΑΣΗ
+                        </button>
+                        <button onclick="toggleFullscreen()" class="tactile-btn rounded-xl py-2.5 px-2 font-vfd text-xs sm:text-sm text-slate-200 hover:text-emerald-400 flex items-center justify-center">
+                            ΠΛΗΡΗΣ
+                        </button>
+                    </div>
+
+                    <!-- Dedicated Remote Control Toggle Bar -->
+                    <div class="mt-2.5 flex justify-center">
+                        <button id="btn-remote-drawer" onclick="toggleRemoteDrawer()" class="tactile-btn w-full sm:w-auto sm:px-8 rounded-xl py-2.5 font-vfd text-xs sm:text-sm tracking-wider text-amber-300 hover:text-amber-200 flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            <span>ΧΕΙΡΙΣΤΗΡΙΟ ΤΗΛΕΟΡΑΣΗΣ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Channel Dial Matrix (3 cols on lg) -->
+        <aside class="lg:col-span-3 flex flex-col gap-4">
+            <section class="rounded-2xl hardware-chassis overflow-hidden">
+                <div class="wood-trim h-2 w-full"></div>
+                <div class="p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-vfd uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            ΚΑΝΑΛΙΑ ΕΚΠΟΜΠΗΣ
+                        </span>
+                        <span id="channel-filter-badge" class="text-[10px] font-vfd text-slate-400">ΟΛΑ (7)</span>
+                    </div>
+
+                    <div id="channel-list" class="flex flex-col gap-2">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Keyboard Shortcuts Hint -->
+            <div class="rounded-2xl hardware-chassis p-3.5 text-[11px] font-vfd text-slate-400 space-y-1.5">
+                <div class="text-slate-300 uppercase tracking-wider mb-1">ΣΥΝΤΟΜΕΥΣΕΙΣ ΠΛΗΚΤΡΟΛΟΓΙΟΥ</div>
+                <div class="flex justify-between"><span>Αλλαγή Καναλιού:</span><span class="text-cyan-400">[1-7] ή [↑ / ↓]</span></div>
+                <div class="flex justify-between"><span>Αλλαγή Δεκαετίας:</span><span class="text-amber-400">[← / →]</span></div>
+                <div class="flex justify-between"><span>Σίγαση / Οδηγός:</span><span class="text-emerald-400">[M] / [G]</span></div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- FLOATING / COLLAPSIBLE RETRO PHYSICAL TV REMOTE CONTROL -->
+    <div id="remote-drawer" class="hidden fixed bottom-4 right-4 z-50 w-64 rounded-3xl hardware-chassis p-4 border-2 border-slate-700 shadow-[0_25px_60px_rgba(0,0,0,0.95)] transition-all">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+                <button onclick="togglePower()" title="Power" class="w-7 h-7 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-[0_0_10px_rgba(220,38,38,0.6)] active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 3v9m6.36-6.36a9 9 0 11-12.72 0"/></svg>
+                </button>
+                <span class="font-vfd text-xs tracking-widest text-slate-400">RM-870 VHS</span>
+            </div>
+            <button onclick="toggleRemoteDrawer()" class="text-slate-400 hover:text-white p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- IR Blaster LED -->
+        <div class="flex justify-center mb-3">
+            <div id="ir-led" class="w-3 h-1.5 rounded-full bg-red-950 transition-colors"></div>
+        </div>
+
+        <!-- Numeric Keypad 1-7 + Decade Keys -->
+        <div class="grid grid-cols-3 gap-2 mb-4">
+            <button onclick="remotePress(() => selectChannel(1))" class="tactile-btn rounded-lg py-2 font-vfd text-sm text-white">1</button>
+            <button onclick="remotePress(() => selectChannel(2))" class="tactile-btn rounded-lg py-2 font-vfd text-sm text-white">2</button>
+            <button onclick="remotePress(() => selectChannel(3))" class="tactile-btn rounded-lg py-2 font-vfd text-sm text-white">3</button>
+            <button onclick="remotePress(() => selectChannel(4))" class="tactile-btn rounded-lg py-2 font-vfd text-sm text-white">4</button>
+            <button onclick="remotePress(() => selectChannel(5))" class="tactile-btn rounded-lg py-2 font-vfd text-sm text-white">5</button>
+            <button onclick="remotePress(() => selectChannel(6))" class="tactile-btn rounded-lg py-2 font-vfd text-sm text-white">6</button>
+            <button onclick="remotePress(() => selectChannel(7))" class="tactile-btn rounded-lg py-2 font-vfd text-sm text-white">7</button>
+            <button onclick="remotePress(() => toggleBars())" class="tactile-btn rounded-lg py-2 font-vfd text-[11px] text-amber-400">16:9</button>
+            <button onclick="remotePress(() => toggleMute())" class="tactile-btn rounded-lg py-2 font-vfd text-[11px] text-red-400">MUTE</button>
+        </div>
+
+        <!-- Volume & Channel Rockers -->
+        <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="bg-black/40 rounded-xl p-1.5 flex flex-col items-center gap-1 border border-slate-800">
+                <button onclick="remotePress(() => adjustVolume(10))" class="tactile-btn w-full py-1.5 rounded-lg font-vfd text-xs text-slate-200">+</button>
+                <span class="text-[10px] font-vfd text-slate-400">ΗΧΟΣ</span>
+                <button onclick="remotePress(() => adjustVolume(-10))" class="tactile-btn w-full py-1.5 rounded-lg font-vfd text-xs text-slate-200">-</button>
+            </div>
+            <div class="bg-black/40 rounded-xl p-1.5 flex flex-col items-center gap-1 border border-slate-800">
+                <button onclick="remotePress(() => nextChannel())" class="tactile-btn w-full py-1.5 rounded-lg font-vfd text-xs text-cyan-300">▲</button>
+                <span class="text-[10px] font-vfd text-slate-400">ΠΡΟΓΡ.</span>
+                <button onclick="remotePress(() => prevChannel())" class="tactile-btn w-full py-1.5 rounded-lg font-vfd text-xs text-cyan-300">▼</button>
+            </div>
+        </div>
+
+        <!-- Decade Switcher on Remote -->
+        <div class="grid grid-cols-2 gap-2">
+            <button onclick="remotePress(() => prevDecade())" class="tactile-btn py-1.5 rounded-lg font-vfd text-[11px] text-amber-300">◄ ΔΕΚ</button>
+            <button onclick="remotePress(() => nextDecade())" class="tactile-btn py-1.5 rounded-lg font-vfd text-[11px] text-amber-300">ΔΕΚ ►</button>
+        </div>
+    </div>
+
+    <!-- FULL EPG TV GUIDE MODAL (ΟΔΗΓΟΣ ΠΡΟΓΡΑΜΜΑΤΟΣ) -->
+    <div id="epg-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="hardware-chassis w-full max-w-4xl rounded-2xl overflow-hidden border border-slate-700 flex flex-col max-h-[88vh]">
+            <div class="wood-trim h-2 w-full"></div>
+            <div class="p-4 sm:p-5 flex items-center justify-between border-b border-slate-800">
+                <div>
+                    <h2 class="font-vfd text-lg sm:text-xl text-amber-400 tracking-wider">ΟΔΗΓΟΣ ΤΗΛΕΟΠΤΙΚΟΥ ΠΡΟΓΡΑΜΜΑΤΟΣ (EPG)</h2>
+                    <p class="text-xs font-vfd text-cyan-400 mt-0.5">ΕΠΙΛΕΓΜΕΝΗ ΔΕΚΑΕΤΙΑ: <span id="modal-decade-label">1980s</span></p>
+                </div>
+                <button onclick="toggleGuideModal()" class="tactile-btn px-3 py-1.5 rounded-lg font-vfd text-xs text-slate-200 hover:text-red-400">
+                    ΚΛΕΙΣΙΜΟ [ESC]
+                </button>
+            </div>
+            
+            <div id="epg-modal-content" class="p-4 sm:p-5 overflow-y-auto space-y-2.5">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl w-full mx-auto mt-4 pt-2 flex flex-wrap items-center justify-between text-[11px] font-vfd text-slate-500 px-2">
+        <span>ΑΡΧΕΙΟ VHS TIME MACHINE // STUDIO BROADCAST EDITION</span>
+        <span>ΠΡΟΣΟΜΟΙΩΣΗ ΑΝΑΛΟΓΙΚΗΣ ΤΗΛΕΟΡΑΣΗΣ 1970-2009</span>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. ARCHIVE DATABASE (DECADES & CHANNELS)
+        // ==========================================
+        const DECADES = ['1970s', '1980s', '1990s', '2000s'];
+
+        const CHANNELS = [
+            { id: 1, name: 'Εκπομπές', themeColor: '#f59e0b', station: 'ΥΕΝΕΔ / ΕΤ1' },
+            { id: 2, name: 'Παιδικά', themeColor: '#38bdf8', station: 'ΕΡΤ' },
+            { id: 3, name: 'Τρόμου & Sci-Fi', themeColor: '#a855f7', station: 'MEGA / VHS' },
+            { id: 4, name: 'Αθλητικά', themeColor: '#eab308', station: 'ΕΤ2' },
+            { id: 5, name: 'Μουσική', themeColor: '#ec4899', station: 'MTV / MAD' },
+            { id: 6, name: 'Ταινίες', themeColor: '#10b981', station: 'ΑΝΤ1 / STAR' },
+            { id: 7, name: 'Ντοκιμαντέρ & Ειδήσεις', themeColor: '#06b6d4', station: 'ΕΡΤ1' }
+        ];
+
+        // Rich Greek TV Archive Schedules per Decade & Channel
+        const ARCHIVE_DATA = {
+            '1970s': {
+                1: { now: 'Αλάτι και Πιπέρι - Φρέντυ Γερμανός (1974)', elapsed: '18:12', total: '45:00', rem: '-26:48', pct: 40, next: '11:00 μ.μ. Η Γειτονιά μας (Επεισόδιο 42)', later: '11:45 μ.μ. Μουσική Βραδιά με τον Γ. Ζαμπέτα', sub: 'Καλησπέρα σας κυρίες και κύριοι από το στούντιο της ΕΙΡΤ...', scene: 'talkshow' },
+                2: { now: 'Ο Γύρος του Κόσμου σε 80 Ημέρες (1976)', elapsed: '12:05', total: '25:00', rem: '-12:55', pct: 48, next: '10:40 μ.μ. Μάγια η Μέλισσα', later: '11:05 μ.μ. Παραμύθια του Κόσμου', sub: 'Φιλέα Φογκ, το αερόστατο είναι έτοιμο για αναχώρηση!', scene: 'cartoon' },
+                3: { now: 'Η Ζώνη του Λυκόφωτος - Ασπρόμαυρο Αφιέρωμα', elapsed: '21:10', total: '30:00', rem: '-08:50', pct: 70, next: '10:45 μ.μ. Διάστημα 1999 (Space: 1999)', later: '11:35 μ.μ. Νυχτερινές Ιστορίες Μυστηρίου', sub: 'Βρίσκεστε σε μια διάσταση όχι μόνο όρασης και ήχου, αλλά και νου...', scene: 'scifi' },
+                4: { now: 'ΑΕΚ - ΚΠΡ Προημιτελικά Κυπέλλου UEFA 1977', elapsed: '34:20', total: '1:30:00', rem: '-55:40', pct: 38, next: '11:20 μ.μ. Αθλητική Κυριακή - Στιγμιότυπα', later: '12:00 π.μ. Αγώνες Στίβου Παναθηναϊκό Στάδιο', sub: 'Και ο Νικολούδης σουτάρει, δοκάρι και γκολ! Η Νέα Φιλαδέλφεια φλέγεται!', scene: 'sports' },
+                5: { now: 'Φεστιβάλ Τραγουδιού Θεσσαλονίκης 1975', elapsed: '41:00', total: '1:10:00', rem: '-29:00', pct: 58, next: '11:00 μ.μ. Μίκης Θεοδωράκης - Συναυλία', later: '11:50 μ.μ. Νέο Κύμα - Μπουάτ Πλάκας', sub: 'Το πρώτο βραβείο απονέμεται στον συνθέτη για την εξαιρετική ερμηνεία...', scene: 'music' },
+                6: { now: 'Η Δε Γυνή να Φοβήται τον Άνδρα (1965)', elapsed: '52:15', total: '1:45:00', rem: '-52:45', pct: 50, next: '11:20 μ.μ. Ένας Ιππότης για τη Βασούλα', later: '01:00 π.μ. Κλασικός Ελληνικός Κινηματογράφος', sub: 'Ελένη, πάρε το καπελάκι σου και φύγαμε! Δεν ξαναπατάω εδώ!', scene: 'movie' },
+                7: { now: 'Επίκαιρα & Δελτίο Ειδήσεων ΕΙΡΤ (1974)', elapsed: '09:40', total: '20:00', rem: '-10:20', pct: 48, next: '10:40 μ.μ. Ντοκιμαντέρ: Οι Νήσοι του Αιγαίου', later: '11:15 μ.μ. Χρονικό της Εβδομάδας', sub: 'Εκτάκτως από το κέντρο ειδήσεων, οι τελευταίες εξελίξεις της ημέρας...', scene: 'news' }
+            },
+            '1980s': {
+                1: { now: 'Οι Ρεπόρτερς - Παύλος Μπακογιάννης & Κ. Χαρδαβέλλας', elapsed: '28:15', total: '55:00', rem: '-26:45', pct: 51, next: '11:00 μ.μ. Τρεις στον Αέρα - Σεμίνα Διγενή', later: '11:50 μ.μ. Κουφώματα - Σατιρική Εκπομπή', sub: 'Απόψε οι Ρεπόρτερς ερευνούν τα άγνωστα παρασκήνια της υπόθεσης...', scene: 'talkshow' },
+                2: { now: 'Κάντυ Κάντυ - Επεισόδιο 14 (Ελληνική Μεταγλώττιση)', elapsed: '14:20', total: '24:00', rem: '-09:40', pct: 60, next: '10:40 μ.μ. Θάντερκατς (ThunderCats)', later: '11:05 μ.μ. Αστυνόμος Σαΐνης', sub: 'Μην κλαις Κάντυ, ο πρίγκιπας του λόφου θα επιστρέψει σύντομα!', scene: 'cartoon' },
+                3: { now: 'Ο Ιππότης της Ασφάλτου (Knight Rider - 1985)', elapsed: '31:10', total: '48:00', rem: '-16:50', pct: 65, next: '10:50 μ.μ. Ο Εφιάλτης στο Δρόμο με τις Λεύκες', later: '12:20 π.μ. Βιντεοκασέτες Τρόμου 80s', sub: 'KITT, ενεργοποίησε το Turbo Boost! Πρέπει να προλάβουμε το φορτηγό!', scene: 'scifi' },
+                4: { now: 'Τελικός EUROBASKET 1987 - Ελλάδα vs ΕΣΣΔ', elapsed: '26:31', total: '1:16:00', rem: '-49:28', pct: 35, next: '11:15 μ.μ. Η Ιστορία του Ελληνικού Ποδοσφαίρου', later: '11:16 μ.μ. Άρης - Μπάσκετ 1986-87 (3:42)', sub: '...παίρνει την μπάλα ο Καμπούρης, κερδίζει το φάουλ από τον Γκομπόροφ!', scene: 'sports' },
+                5: { now: 'Μουσικόραμα - Γιώργος Γκούτης (ΕΤ1 1986)', elapsed: '19:45', total: '45:00', rem: '-25:15', pct: 44, next: '10:55 μ.μ. Συναυλία: Τρύπες & Παύλος Σιδηρόπουλος', later: '11:45 μ.μ. Italo Disco & Synthpop Hits 1985', sub: 'Αμέσως τώρα το νέο βίντεο κλιπ που σαρώνει στα ευρωπαϊκά charts...', scene: 'music' },
+                6: { now: 'Ρόδα, Τσάντα και Κοπάνα Νο 1 (1982)', elapsed: '44:10', total: '1:28:00', rem: '-43:50', pct: 50, next: '11:15 μ.μ. Καμικάζι Αγάπη μου (Στάθης Ψάλτης)', later: '12:45 π.μ. Βασικά Καλησπέρα σας', sub: 'Κύριε Λυκειάρχα, ο Μπίλιας έβαλε πάλι δυναμιτάκι στην έδρα!', scene: 'movie' },
+                7: { now: 'Δελτίο Ειδήσεων ΕΡΤ2 - Τέρενς Κουίκ (1987)', elapsed: '15:00', total: '35:00', rem: '-20:00', pct: 43, next: '10:50 μ.μ. Μονόγραμμα: Οδυσσέας Ελύτης', later: '11:35 μ.μ. Αρχείο ΕΡΤ: Χρονικό της Δεκαετίας', sub: 'Κυρίες και κύριοι καλησπέρα σας. Η Αθήνα γιορτάζει τον θρίαμβο...', scene: 'news' }
+            },
+            '1990s': {
+                1: { now: 'Ciao ANT1 - Ρούλα Κορομηλά (1993)', elapsed: '48:12', total: '1:30:00', rem: '-41:48', pct: 53, next: '11:15 μ.μ. Α.Μ.Α.Ν. - Τα Καθάρματα', later: '12:05 π.μ. Πρωινός Καφές (Best Of 90s)', sub: 'Καλωσορίσατε στο Ciao ANT1! Απόψε έχουμε απίστευτες εκπλήξεις!', scene: 'talkshow' },
+                2: { now: 'Dragon Ball Z - Επεισόδιο 95 (ΑΝΤ1)', elapsed: '11:30', total: '22:00', rem: '-10:30', pct: 52, next: '10:40 μ.μ. Πόκεμον (Pokémon - Κάντο)', later: '11:05 μ.μ. Αλαντίν - Σειρά Κινουμένων Σχεδίων', sub: 'Kamehameha! Η δύναμη του Super Saiyan ξεπερνά κάθε όριο!', scene: 'cartoon' },
+                3: { now: 'X-Files: Ο Φάκελος της Αλήθειας (1995)', elapsed: '24:40', total: '45:00', rem: '-20:20', pct: 55, next: '10:50 μ.μ. Ανατριχίλες (Goosebumps)', later: '11:20 μ.μ. Ιστορίες από την Κρύπτη', sub: 'Μόλντερ, τα στοιχεία δείχνουν ότι δεν είμαστε μόνοι σε αυτόν τον πλανήτη.', scene: 'scifi' },
+                4: { now: 'Τελικός Ευρωπαϊκού ΠΑΟ - Μπαρτσελόνα (Παρίσι 1996)', elapsed: '38:50', total: '1:25:00', rem: '-46:10', pct: 46, next: '11:15 μ.μ. Champions League: Άγιαξ - ΠΑΟ 0-1', later: '11:45 μ.μ. Νίκος Γκάλης - Αποχαιρετιστήριο', sub: 'Ο Βράνκοβιτς τρέχει όλο το γήπεδο και κόβει τον Μοντέρο! Το κύπελλο στην Ελλάδα!', scene: 'sports' },
+                5: { now: 'Mega Star - Ναταλία Γερμανού (1994)', elapsed: '22:15', total: '50:00', rem: '-27:45', pct: 44, next: '11:00 μ.μ. MAD TV: Ελληνική Pop & Rock 90s', later: '11:50 μ.μ. Ξύλινα Σπαθιά - Live στο Ρόδον', sub: 'Στο νούμερο 1 του ελληνικού chart για τρίτη συνεχόμενη εβδομάδα!', scene: 'music' },
+                6: { now: 'Οι Απαράδεκτοι - Επεισόδιο «Πρωτοχρονιά»', elapsed: '25:10', total: '42:00', rem: '-16:50', pct: 60, next: '10:45 μ.μ. Της Ελλάδος τα Παιδιά (Κάκαλος)', later: '11:30 μ.μ. Δυο Ξένοι - Mega Channel', sub: 'Δήμητρα, τι έφτιαξες πάλι; Αυτό δεν τρώγεται ούτε με αίτηση!', scene: 'movie' },
+                7: { now: 'Κεντρικό Δελτίο MEGA - Νίκος Χατζηνικολάου', elapsed: '29:00', total: '55:00', rem: '-26:00', pct: 53, next: '10:55 μ.μ. Ενώπιος Ενωπίω (1996)', later: '12:00 π.μ. Η Μηχανή του Χρόνου - Αρχείο', sub: 'Συνδεόμαστε ζωντανά με το υπουργείο για τις τελευταίες ανακοινώσεις...', scene: 'news' }
+            },
+            '2000s': {
+                1: { now: 'Ελληνοφρένεια - Αρχείο (2004)', elapsed: '16:20', total: '35:00', rem: '-18:40', pct: 47, next: '10:45 μ.μ. Αλ Τσαντίρι Νιουζ', later: '11:45 μ.μ. Όλα - Θέμος Αναστασιάδης', sub: 'Τσολιάς: Καλησπέρα σας! Πάμε να δούμε τι έγινε σήμερα στη Βουλή...', scene: 'talkshow' },
+                2: { now: 'Μπομπ Σφουγγαράκης - Star Channel (2003)', elapsed: '09:15', total: '22:00', rem: '-12:45', pct: 42, next: '10:40 μ.μ. Yu-Gi-Oh! Duel Monsters', later: '11:05 μ.μ. Digimon Adventure', sub: 'Είμαι έτοιμος, είμαι έτοιμος! Πάμε στον Τραγανό Κάβουρα!', scene: 'cartoon' },
+                3: { now: 'Lost: Οι Αγνοούμενοι - 1ος Κύκλος (2005)', elapsed: '33:45', total: '44:00', rem: '-10:15', pct: 77, next: '10:40 μ.μ. Smallville - Σούπερμαν (Star)', later: '11:25 μ.μ. Charmed (Οι Μάγισσες)', sub: 'Πρέπει να πατάμε το κουμπί στην καταπακτή κάθε 108 λεπτά!', scene: 'scifi' },
+                4: { now: 'Τελικός EURO 2004 - Πορτογαλία vs Ελλάδα 0-1', elapsed: '56:40', total: '1:35:00', rem: '-38:20', pct: 60, next: '11:10 μ.μ. Ολυμπιακοί Αγώνες Αθήνα 2004 - Τελετή', later: '12:15 π.μ. Ευρωμπάσκετ 2005 - Βελιγράδι', sub: 'Κόρνερ ο Μπασινάς... κεφαλιά ο Χαριστέας, ΓΚΟΟΟΛ! Η Ελλάδα πρωταθλήτρια Ευρώπης!', scene: 'sports' },
+                5: { now: 'MAD Video Music Awards 2004 - Απονομή', elapsed: '42:10', total: '1:20:00', rem: '-37:50', pct: 53, next: '11:05 μ.μ. Eurovision 2005 - Έλενα Παπαρίζου', later: '11:50 μ.μ. Greek Pop & R&B 2000s Mix', sub: 'Και το βραβείο καλύτερου βίντεο κλιπ της χρονιάς απονέμεται...', scene: 'music' },
+                6: { now: 'Στο Παρά Πέντε - Επεισόδιο Φινάλε (2007)', elapsed: '39:50', total: '55:00', rem: '-15:10', pct: 72, next: '10:50 μ.μ. Κωνσταντίνου και Ελένης (Επανάληψη)', later: '11:40 μ.μ. Ευτυχισμένοι Μαζί', sub: 'Ντάλια, άσε κάτω τα χιλιάρικα, δεν θα τα χρειαστούμε στο βουνό!', scene: 'movie' },
+                7: { now: 'Φάκελοι - Αλέξης Παπαχελάς (2006)', elapsed: '27:30', total: '50:00', rem: '-22:30', pct: 55, next: '10:55 μ.μ. Ορίζοντες - ΕΡΤ', later: '11:45 μ.μ. Νυχτερινό Δελτίο Ειδήσεων', sub: 'Απόψε στους Φακέλους παρουσιάζουμε ντοκουμέντα που βλέπουν πρώτη φορά το φως...', scene: 'news' }
+            }
+        };
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let state = {
+            decade: '1980s',
+            channelId: 4, // Default: 4 Αθλητικά
+            favorites: new Set([4, 6]),
+            favOnly: false,
+            barsEnabled: false,
+            muted: false,
+            volume: 75,
+            powerOn: true,
+            remoteOpen: false,
+            guideOpen: false
+        };
+
+        let osdTimeout = null;
+        let canvasAnimId = null;
+
+        // ==========================================
+        // 3. UI RENDERING & STATE UPDATES
+        // ==========================================
+        function renderDecades() {
+            const container = document.getElementById('decade-list');
+            container.innerHTML = '';
+
+            DECADES.forEach(dec => {
+                const isActive = state.decade === dec;
+                const btn = document.createElement('button');
+                btn.onclick = () => selectDecade(dec);
+                btn.className = `w-full py-3 px-4 rounded-xl font-vfd text-base tracking-widest flex items-center justify-between transition-all ${
+                    isActive 
+                    ? 'tactile-btn tactile-btn-active-red font-bold' 
+                    : 'tactile-btn text-slate-300 hover:text-white'
+                }`;
+                btn.innerHTML = `
+                    <span>${dec}</span>
+                    <span class="w-2.5 h-2.5 rounded-full ${isActive ? 'bg-red-500 shadow-[0_0_8px_#ff2a55]' : 'bg-slate-700'}"></span>
+                `;
+                container.appendChild(btn);
+            });
+
+            document.getElementById('decade-badge').textContent = state.decade;
+            document.getElementById('tv-decade-label').textContent = state.decade;
+        }
+
+        function renderChannels() {
+            const container = document.getElementById('channel-list');
+            container.innerHTML = '';
+
+            const visibleChannels = state.favOnly 
+                ? CHANNELS.filter(ch => state.favorites.has(ch.id))
+                : CHANNELS;
+
+            document.getElementById('channel-filter-badge').textContent = state.favOnly 
+                ? `ΑΓΑΠΗΜΕΝΑ (${visibleChannels.length})` 
+                : `ΟΛΑ (${CHANNELS.length})`;
+
+            if (visibleChannels.length === 0) {
+                container.innerHTML = `<div class="text-xs font-vfd text-slate-400 p-4 text-center bg-black/30 rounded-xl border border-slate-800">Δεν υπάρχουν αγαπημένα κανάλια. Πατήστε ★ για προσθήκη.</div>`;
+                return;
+            }
+
+            visibleChannels.forEach(ch => {
+                const isActive = state.channelId === ch.id;
+                const isFav = state.favorites.has(ch.id);
+                const btn = document.createElement('button');
+                btn.onclick = () => selectChannel(ch.id);
+                btn.className = `w-full py-2.5 px-3.5 rounded-xl font-vfd text-sm sm:text-base flex items-center justify-between gap-2 text-left transition-all ${
+                    isActive
+                    ? 'tactile-btn tactile-btn-active-amber font-bold'
+                    : 'tactile-btn text-slate-200 hover:text-white'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded text-xs font-bold ${
+                            isActive ? 'bg-amber-400 text-black' : 'bg-slate-800 text-slate-300'
+                        }">${ch.id}</span>
+                        <span class="truncate">${ch.name}</span>
+                    </div>
+                    <span class="text-xs ${isFav ? 'text-amber-400' : 'text-slate-600'}">${isFav ? '★' : '☆'}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function updateProgramDisplay() {
+            const channelObj = CHANNELS.find(c => c.id === state.channelId) || CHANNELS[3];
+            const prog = ARCHIVE_DATA[state.decade][state.channelId];
+
+            // TV Bezel Header
+            document.getElementById('tv-ch-badge').textContent = channelObj.id;
+            document.getElementById('tv-ch-title').textContent = channelObj.name;
+            document.getElementById('station-watermark').textContent = channelObj.station;
+
+            // Favorite Star Indicator
+            const isFav = state.favorites.has(state.channelId);
+            const starIcon = document.getElementById('fav-star-indicator');
+            starIcon.className = isFav ? 'text-amber-400 transition-colors' : 'text-slate-500 hover:text-amber-400 transition-colors';
+            starIcon.innerHTML = isFav 
+                ? `<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`
+                : `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>`;
+
+            // VFD EPG Telemetry
+            document.getElementById('epg-now-title').textContent = prog.now;
+            document.getElementById('epg-now-time').textContent = `${prog.elapsed} / ${prog.total} (${prog.rem})`;
+            document.getElementById('epg-progress-bar').style.width = `${prog.pct}%`;
+            document.getElementById('epg-next-title').textContent = prog.next;
+            document.getElementById('epg-later-title').textContent = prog.later;
+            document.getElementById('tape-counter').textContent = `01:${prog.elapsed}`;
+
+            // Subtitles
+            document.getElementById('subtitle-box').textContent = prog.sub;
+
+            // Update Button States
+            document.getElementById('btn-fav-only').classList.toggle('tactile-btn-active-amber', state.favOnly);
+            document.getElementById('btn-bars').classList.toggle('tactile-btn-active-amber', state.barsEnabled);
+            document.getElementById('btn-mute').classList.toggle('tactile-btn-active-red', state.muted);
+        }
+
+        function triggerChannelStaticFlash() {
+            const flash = document.getElementById('static-flash');
+            flash.classList.remove('hidden', 'channel-switch-flash');
+            void flash.offsetWidth; // trigger reflow
+            flash.classList.add('channel-switch-flash');
+            setTimeout(() => flash.classList.add('hidden'), 360);
+        }
+
+        function showOSD(text) {
+            const osd = document.getElementById('osd-banner');
+            osd.textContent = text;
+            osd.classList.remove('hidden');
+            clearTimeout(osdTimeout);
+            osdTimeout = setTimeout(() => {
+                osd.classList.add('hidden');
+            }, 2400);
+        }
+
+        // ==========================================
+        // 4. INTERACTIVE CONTROLS
+        // ==========================================
+        function selectDecade(dec) {
+            if (state.decade === dec) return;
+            state.decade = dec;
+            triggerChannelStaticFlash();
+            renderDecades();
+            updateProgramDisplay();
+            showOSD(`ΔΕΚΑΕΤΙΑ: ${dec}`);
+            if (state.guideOpen) renderGuideModal();
+        }
+
+        function prevDecade() {
+            const idx = DECADES.indexOf(state.decade);
+            const nextIdx = (idx - 1 + DECADES.length) % DECADES.length;
+            selectDecade(DECADES[nextIdx]);
+        }
+
+        function nextDecade() {
+            const idx = DECADES.indexOf(state.decade);
+            const nextIdx = (idx + 1) % DECADES.length;
+            selectDecade(DECADES[nextIdx]);
+        }
+
+        function selectChannel(id) {
+            state.channelId = id;
+            const ch = CHANNELS.find(c => c.id === id);
+            triggerChannelStaticFlash();
+            renderChannels();
+            updateProgramDisplay();
+            showOSD(`CH 0${id} - ${ch.name.toUpperCase()}`);
+        }
+
+        function prevChannel() {
+            const list = state.favOnly ? CHANNELS.filter(c => state.favorites.has(c.id)) : CHANNELS;
+            if (list.length === 0) return;
+            const idx = list.findIndex(c => c.id === state.channelId);
+            const prevIdx = idx <= 0 ? list.length - 1 : idx - 1;
+            selectChannel(list[prevIdx].id);
+        }
+
+        function nextChannel() {
+            const list = state.favOnly ? CHANNELS.filter(c => state.favorites.has(c.id)) : CHANNELS;
+            if (list.length === 0) return;
+            const idx = list.findIndex(c => c.id === state.channelId);
+            const nextIdx = (idx + 1) % list.length;
+            selectChannel(list[nextIdx].id);
+        }
+
+        function toggleFavoriteCurrent() {
+            if (state.favorites.has(state.channelId)) {
+                state.favorites.delete(state.channelId);
+                showOSD('ΑΦΑΙΡΕΘΗΚΕ ΑΠΟ ΑΓΑΠΗΜΕΝΑ');
+            } else {
+                state.favorites.add(state.channelId);
+                showOSD('★ ΠΡΟΣΤΕΘΗΚΕ ΣΤΑ ΑΓΑΠΗΜΕΝΑ');
+            }
+            renderChannels();
+            updateProgramDisplay();
+        }
+
+        function toggleFavOnlyFilter() {
+            state.favOnly = !state.favOnly;
+            renderChannels();
+            updateProgramDisplay();
+            showOSD(state.favOnly ? 'ΦΙΛΤΡΟ: ΜΟΝΟ ΑΓΑΠΗΜΕΝΑ' : 'ΦΙΛΤΡΟ: ΟΛΑ ΤΑ ΚΑΝΑΛΙΑ');
+        }
+
+        function toggleBars() {
+            state.barsEnabled = !state.barsEnabled;
+            document.getElementById('letterbox-top').classList.toggle('hidden', !state.barsEnabled);
+            document.getElementById('letterbox-bottom').classList.toggle('hidden', !state.barsEnabled);
+            updateProgramDisplay();
+            showOSD(state.barsEnabled ? 'ΜΠΑΡΕΣ ΚΙΝΗΜΑΤΟΓΡΑΦΟΥ: ΕΝΤΟΣ' : 'ΜΠΑΡΕΣ: ΕΚΤΟΣ (4:3 FULL)');
+        }
+
+        function toggleMute() {
+            state.muted = !state.muted;
+            document.getElementById('mute-osd').classList.toggle('hidden', !state.muted);
+            updateProgramDisplay();
+            if (!state.muted) showOSD(`ΗΧΟΣ: ${'█'.repeat(Math.round(state.volume/10))} ${state.volume}%`);
+        }
+
+        function adjustVolume(delta) {
+            state.muted = false;
+            document.getElementById('mute-osd').classList.add('hidden');
+            state.volume = Math.max(0, Math.min(100, state.volume + delta));
+            updateProgramDisplay();
+            const bars = Math.round(state.volume / 10);
+            showOSD(`ΗΧΟΣ ${'█'.repeat(bars)}${'░'.repeat(10 - bars)} ${state.volume}%`);
+        }
+
+        function toggleFullscreen() {
+            const tv = document.getElementById('crt-viewport');
+            if (!document.fullscreenElement) {
+                if (tv.requestFullscreen) tv.requestFullscreen();
+                showOSD('ΠΛΗΡΗΣ ΟΘΟΝΗ');
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        function toggleRemoteDrawer() {
+            state.remoteOpen = !state.remoteOpen;
+            document.getElementById('remote-drawer').classList.toggle('hidden', !state.remoteOpen);
+            document.getElementById('btn-remote-drawer').classList.toggle('tactile-btn-active-amber', state.remoteOpen);
+        }
+
+        function remotePress(action) {
+            const led = document.getElementById('ir-led');
+            led.classList.remove('bg-red-950');
+            led.classList.add('bg-red-500', 'shadow-[0_0_10px_#ef4444]');
+            setTimeout(() => {
+                led.classList.remove('bg-red-500', 'shadow-[0_0_10px_#ef4444]');
+                led.classList.add('bg-red-950');
+            }, 150);
+            action();
+        }
+
+        function togglePower() {
+            state.powerOn = !state.powerOn;
+            const led = document.getElementById('power-led');
+            const canvas = document.getElementById('broadcast-canvas');
+            const sub = document.getElementById('subtitle-box');
+            if (state.powerOn) {
+                led.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+                canvas.style.opacity = '1';
+                sub.style.opacity = '1';
+                triggerChannelStaticFlash();
+                showOSD('POWER ON');
+            } else {
+                led.className = 'w-2.5 h-2.5 rounded-full bg-red-600';
+                canvas.style.opacity = '0.03';
+                sub.style.opacity = '0';
+            }
+        }
+
+        function toggleGuideModal() {
+            state.guideOpen = !state.guideOpen;
+            const modal = document.getElementById('epg-modal');
+            modal.classList.toggle('hidden', !state.guideOpen);
+            if (state.guideOpen) renderGuideModal();
+        }
+
+        function renderGuideModal() {
+            document.getElementById('modal-decade-label').textContent = state.decade;
+            const container = document.getElementById('epg-modal-content');
+            container.innerHTML = '';
+
+            CHANNELS.forEach(ch => {
+                const prog = ARCHIVE_DATA[state.decade][ch.id];
+                const isCurrent = ch.id === state.channelId;
+                const row = document.createElement('div');
+                row.onclick = () => {
+                    selectChannel(ch.id);
+                    toggleGuideModal();
+                };
+                row.className = `p-3.5 rounded-xl cursor-pointer transition-all border ${
+                    isCurrent 
+                    ? 'bg-amber-500/15 border-amber-500/60' 
+                    : 'bg-black/40 border-slate-800 hover:border-slate-600'
+                }`;
+                row.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2 py-0.5 rounded font-vfd text-xs font-bold ${isCurrent ? 'bg-amber-400 text-black' : 'bg-slate-800 text-cyan-400'}">CH ${ch.id}</span>
+                            <span class="font-vfd font-bold text-sm sm:text-base text-white">${ch.name}</span>
+                            <span class="text-xs font-vfd text-slate-400">(${ch.station})</span>
+                        </div>
+                        <span class="text-xs font-vfd text-emerald-400">ΤΩΡΑ: ${prog.elapsed} / ${prog.total}</span>
+                    </div>
+                    <div class="font-vfd text-sm text-amber-300 mb-1">${prog.now}</div>
+                    <div class="text-xs font-vfd text-slate-400 flex flex-wrap gap-4">
+                        <span>ΕΠΟΜΕΝΟ: ${prog.next}</span>
+                        <span>ΜΕΤΑ: ${prog.later}</span>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // 5. LIVE GREEK CLOCK
+        // ==========================================
+        function updateGreekClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const period = hours >= 12 ? 'μ.μ.' : 'π.μ.';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            const formatted = `${hours}:${minutes} ${period}`;
+            document.getElementById('live-clock').textContent = formatted;
+            document.getElementById('tv-time-label').textContent = formatted;
+        }
+
+        // ==========================================
+        // 6. RETRO VHS BROADCAST CANVAS SIMULATION
+        // ==========================================
+        function initBroadcastCanvas() {
+            const canvas = document.getElementById('broadcast-canvas');
+            const ctx = canvas.getContext('2d');
+            let frame = 0;
+
+            function resizeCanvas() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width || 640;
+                canvas.height = rect.height || 480;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function drawVHSArtifacts(w, h, t) {
+                // Analog VHS horizontal tracking noise bar at bottom
+                const trackingY = h - 18 + Math.sin(t * 0.15) * 4;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+                for (let i = 0; i < 18; i++) {
+                    const rx = Math.random() * w;
+                    const rw = 10 + Math.random() * 45;
+                    ctx.fillRect(rx, trackingY + (Math.random() * 8), rw, 2);
+                }
+
+                // Occasional tape dropout horizontal white/cyan line
+                if (Math.random() < 0.08) {
+                    const dropY = Math.random() * h;
+                    ctx.fillStyle = 'rgba(220, 255, 255, 0.35)';
+                    ctx.fillRect(Math.random() * (w * 0.5), dropY, 40 + Math.random() * 140, 1.5);
+                }
+            }
+
+            function renderScene() {
+                const w = canvas.width;
+                const h = canvas.height;
+                frame++;
+
+                const prog = ARCHIVE_DATA[state.decade][state.channelId];
+                const scene = prog.scene;
+
+                // Apply black & white filter for 1970s
+                ctx.save();
+                if (state.decade === '1970s') {
+                    ctx.filter = 'grayscale(100%) contrast(120%)';
+                } else if (state.decade === '1980s') {
+                    ctx.filter = 'saturate(115%) contrast(105%) sepia(12%)';
+                } else {
+                    ctx.filter = 'saturate(108%)';
+                }
+
+                if (scene === 'sports') {
+                    // Retro Basketball Hardwood Court (Eurobasket '87 tribute)
+                    const courtGrad = ctx.createLinearGradient(0, h * 0.25, 0, h);
+                    courtGrad.addColorStop(0, '#a86b2d');
+                    courtGrad.addColorStop(0.5, '#d69449');
+                    courtGrad.addColorStop(1, '#b87630');
+                    ctx.fillStyle = courtGrad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Crowd upper stands
+                    ctx.fillStyle = '#25211e';
+                    ctx.fillRect(0, 0, w, h * 0.26);
+                    for (let i = 0; i < 65; i++) {
+                        ctx.fillStyle = i % 3 === 0 ? '#3b82f6' : (i % 2 === 0 ? '#e2e8f0' : '#475569');
+                        ctx.fillRect((i * 19 + Math.sin(frame * 0.05 + i) * 2) % w, h * 0.06 + (i % 5) * 14, 8, 10);
+                    }
+
+                    // Court floor lines & blue paint key
+                    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(0, h * 0.42);
+                    ctx.lineTo(w, h * 0.42);
+                    ctx.stroke();
+
+                    // Blue painted area on left
+                    ctx.fillStyle = '#1e3a8a';
+                    ctx.beginPath();
+                    ctx.moveTo(0, h * 0.55);
+                    ctx.lineTo(w * 0.28, h * 0.52);
+                    ctx.lineTo(w * 0.22, h * 0.88);
+                    ctx.lineTo(0, h * 0.88);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Animated Greek Player #4 (Galis tribute) & Defender
+                    const px = w * 0.46 + Math.sin(frame * 0.03) * 24;
+                    const py = h * 0.46 + Math.cos(frame * 0.06) * 6;
+
+                    // Player Jersey (White with Blue trim)
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.roundRect(px - 22, py - 35, 44, 58, 8);
+                    ctx.fill();
+                    ctx.strokeStyle = '#1d4ed8';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    // Number 4 on back
+                    ctx.fillStyle = '#1e40af';
+                    ctx.font = 'bold 26px "Share Tech Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('4', px, py + 5);
+
+                    // Head
+                    ctx.fillStyle = '#1c1917';
+                    ctx.beginPath();
+                    ctx.arc(px, py - 48, 14, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Bouncing Basketball
+                    const bx = px + 36;
+                    const by = py + 38 + Math.abs(Math.sin(frame * 0.14)) * 26;
+                    ctx.fillStyle = '#ea580c';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 10, 0, Math.PI * 2);
+                    ctx.fill();
+
+                } else if (scene === 'music') {
+                    // Neon 80s/90s Music Video Grid & Equalizer
+                    const bg = ctx.createLinearGradient(0, 0, 0, h);
+                    bg.addColorStop(0, '#140524');
+                    bg.addColorStop(1, '#3b0764');
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Retro Sun
+                    const sunGrad = ctx.createLinearGradient(0, h * 0.15, 0, h * 0.55);
+                    sunGrad.addColorStop(0, '#fde047');
+                    sunGrad.addColorStop(1, '#ec4899');
+                    ctx.fillStyle = sunGrad;
+                    ctx.beginPath();
+                    ctx.arc(w * 0.5, h * 0.36, h * 0.18, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Equalizer bars
+                    const bars = 20;
+                    const barW = (w * 0.7) / bars;
+                    for (let i = 0; i < bars; i++) {
+                        const bh = 25 + Math.abs(Math.sin(frame * 0.08 + i * 0.6)) * (h * 0.32);
+                        ctx.fillStyle = i % 2 === 0 ? '#06b6d4' : '#f43f5e';
+                        ctx.fillRect(w * 0.15 + i * barW, h * 0.82 - bh, barW - 4, bh);
+                    }
+
+                } else if (scene === 'scifi') {
+                    // Retro Starfield & CRT Radar Grid
+                    ctx.fillStyle = '#050811';
+                    ctx.fillRect(0, 0, w, h);
+                    for (let i = 0; i < 55; i++) {
+                        const sx = (i * 73 + frame * (1 + (i % 3))) % w;
+                        const sy = (i * 47) % h;
+                        ctx.fillStyle = i % 4 === 0 ? '#a855f7' : '#e2e8f0';
+                        ctx.fillRect(sx, sy, 2.5, 2.5);
+                    }
+                    // Oscilloscope wave
+                    ctx.strokeStyle = '#39ff14';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    for (let x = 0; x < w; x += 6) {
+                        const y = h * 0.5 + Math.sin(x * 0.03 + frame * 0.1) * 38 * Math.cos(frame * 0.02);
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                } else if (scene === 'cartoon') {
+                    // Bright Retro Animation Sky & Clouds
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(0, 0, w, h * 0.72);
+                    ctx.fillStyle = '#22c55e';
+                    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+                    // Animated fluffy cloud
+                    const cx = (w * 0.2 + frame * 0.6) % (w + 120) - 60;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(cx, h * 0.24, 26, 0, Math.PI * 2);
+                    ctx.arc(cx + 24, h * 0.22, 32, 0, Math.PI * 2);
+                    ctx.arc(cx + 50, h * 0.25, 24, 0, Math.PI * 2);
+                    ctx.fill();
+
+                } else {
+                    // Classic Greek TV Studio Set (News / Talkshow / Cinema)
+                    const studioGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.7);
+                    studioGrad.addColorStop(0, scene === 'news' ? '#1e3a8a' : '#78350f');
+                    studioGrad.addColorStop(1, '#090d16');
+                    ctx.fillStyle = studioGrad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Studio Desk & Silhouette
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.5, h * 0.42, 32, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.roundRect(w * 0.36, h * 0.50, w * 0.28, h * 0.25, 16);
+                    ctx.fill();
+
+                    // News Desk Foreground
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(w * 0.15, h * 0.68, w * 0.7, h * 0.22);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(w * 0.15, h * 0.68, w * 0.7, 4);
+                }
+
+                ctx.restore();
+
+                // Always draw subtle VHS tape noise on top
+                drawVHSArtifacts(w, h, frame);
+                canvasAnimId = requestAnimationFrame(renderScene);
+            }
+
+            renderScene();
+        }
+
+        // ==========================================
+        // 7. KEYBOARD SHORTCUTS & INITIALIZATION
+        // ==========================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '7') {
+                selectChannel(parseInt(e.key, 10));
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                prevChannel();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextChannel();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevDecade();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                nextDecade();
+            } else if (e.key.toLowerCase() === 'm') {
+                toggleMute();
+            } else if (e.key.toLowerCase() === 'g') {
+                toggleGuideModal();
+            } else if (e.key === 'Escape' && state.guideOpen) {
+                toggleGuideModal();
+            }
+        });
+
+        window.onload = function() {
+            renderDecades();
+            renderChannels();
+            updateProgramDisplay();
+            updateGreekClock();
+            setInterval(updateGreekClock, 15000);
+            initBroadcastCanvas();
+        };
+    </script>
+<script>window.RTV_SKIN={slug:"studio-crt",name:"Studio CRT"};</script>
+<script src="rtv-themes.js"></script>
+<script src="config.js"></script>
+<script src="rtv-core.js"></script>
+<script src="rtv-skin.js"></script>
+</body>
+</html>
