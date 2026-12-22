@@ -122,7 +122,7 @@
       '#rtv-bars.on{display:block}' +
       '#rtv-bars::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(90deg,#0000c0 0 14.28%,#111 0 28.57%,#c000c0 0 42.85%,#111 0 57.14%,#00c0c0 0 71.43%,#111 0 85.71%,#c0c0c0 0)}' +
       '#rtv-bars-txt{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#000;color:#fff;padding:.3em .8em;font:14px "Courier New",monospace;letter-spacing:.12em;white-space:nowrap;z-index:1}' +
-      '#rtv-noise{position:absolute;inset:0;width:100%;height:100%;z-index:3;image-rendering:pixelated;display:none}' +
+      '#rtv-noise{position:absolute;inset:0;width:100%;height:100%;z-index:3;image-rendering:pixelated;display:none;background:#000}' +
       '#rtv-noise.on{display:block}' +
       '#rtv-shield{position:absolute;inset:0;z-index:4;background:transparent;touch-action:pan-y;-webkit-user-select:none;user-select:none}' +
       '#rtv-osd{position:absolute;top:5%;right:5%;z-index:60;pointer-events:none;text-align:right;white-space:pre;line-height:.95;' +
@@ -204,23 +204,23 @@
     (function frame() { if (!noiseOn) return; drawNoise(); requestAnimationFrame(frame); })();
   }
   function noiseStop() { noiseOn = false; if (R.el) R.el.noise.classList.remove('on'); }
+  let pollT = null;
   function hideStage(wait) {
     if (!R.el) return;
-    R.el.ytwrap.style.opacity = '0'; R.el.dmwrap.style.opacity = '0';
     R._tuneAt = Date.now();
-    noiseStart();
-    clearTimeout(revealT);
-    revealT = setTimeout(reveal, wait || 7000);
+    noiseStart();   // το «χιόνι» ΚΑΛΥΠΤΕΙ το iframe, δεν το κρύβει (το opacity:0 μπορεί να μπλοκάρει το YouTube)
+    clearTimeout(revealT); clearTimeout(revealT2); clearInterval(pollT);
+    revealT = setTimeout(reveal, wait || 2200);
+    pollT = setInterval(() => {   // αν χαθεί το γεγονός PLAYING, ελέγχουμε μόνοι μας την κατάσταση
+      try { if (R.ytReady && R.playing && R.playing.item.src === 'yt' && R.yt.getPlayerState() === 1) reveal(); } catch (e) {}
+    }, 250);
   }
   function reveal() {
     if (!R.el) return;
-    clearTimeout(revealT);
-    const wait = Math.max(0, 450 - (Date.now() - (R._tuneAt || 0)));
+    clearTimeout(revealT); clearInterval(pollT);
+    const wait = Math.max(0, 400 - (Date.now() - (R._tuneAt || 0)));
     clearTimeout(revealT2);
-    revealT2 = setTimeout(() => {
-      R.el.ytwrap.style.opacity = '1'; R.el.dmwrap.style.opacity = '1';
-      noiseStop();
-    }, wait);
+    revealT2 = setTimeout(() => { noiseStop(); }, wait);
   }
 
   // ---------- μπάρες χρωμάτων + μπιπ ----------
@@ -364,7 +364,7 @@
     else if (s.off > ch.items[s.i].dur - 3) s = { i: (s.i + 1) % len, off: 0 };
     const it = ch.items[s.i];
     R.playing = { ch, i: s.i, item: it, start: Date.now() - s.off * 1000, tk, bumper: !!it.bumper };
-    hideStage(it.src === 'dm' ? 2500 : 7000);
+    hideStage(it.src === 'dm' ? 2500 : 2200);
     showSrc(it.src);
     if (it.src === 'dm') dmPlay(it.id, s.off); else ytPlay(it.id, s.off);
     slotT = setTimeout(() => { if (tk === R.token) R.tune(ch, { auto: true }); }, Math.max(1, it.dur - s.off) * 1000 + 300);
@@ -372,7 +372,7 @@
   };
   R.stop = function () {
     R.token++;
-    clearTimeout(slotT); clearTimeout(revealT); clearTimeout(revealT2);
+    clearTimeout(slotT); clearTimeout(revealT); clearTimeout(revealT2); clearInterval(pollT);
     showSrc('none');
     noiseStop();
     R.playing = null;
