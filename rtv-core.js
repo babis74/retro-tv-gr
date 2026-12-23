@@ -208,6 +208,7 @@
   function hideStage(wait) {
     if (!R.el) return;
     R._tuneAt = Date.now();
+    R._quiet = true; applyVol();   // σιωπή όσο φαίνεται το χιόνι: ήχος και εικόνα ξεκινούν μαζί
     noiseStart();   // το «χιόνι» ΚΑΛΥΠΤΕΙ το iframe, δεν το κρύβει (το opacity:0 μπορεί να μπλοκάρει το YouTube)
     clearTimeout(revealT); clearTimeout(revealT2); clearInterval(pollT);
     revealT = setTimeout(reveal, wait || 2200);
@@ -218,9 +219,9 @@
   function reveal() {
     if (!R.el) return;
     clearTimeout(revealT); clearInterval(pollT);
-    const wait = Math.max(0, 400 - (Date.now() - (R._tuneAt || 0)));
+    const wait = Math.max(0, 300 - (Date.now() - (R._tuneAt || 0)));
     clearTimeout(revealT2);
-    revealT2 = setTimeout(() => { noiseStop(); }, wait);
+    revealT2 = setTimeout(() => { noiseStop(); R._quiet = false; applyVol(); }, wait);
   }
 
   // ---------- μπάρες χρωμάτων + μπιπ ----------
@@ -272,7 +273,7 @@
   let ccTok = -1;
   function applyVol() {
     if (!R.ytReady) return;
-    try { R.yt.setVolume(R.volume); if (R.muted) R.yt.mute(); else R.yt.unMute(); } catch (e) {}
+    try { R.yt.setVolume(R._quiet ? 0 : R.volume); if (R.muted) R.yt.mute(); else R.yt.unMute(); } catch (e) {}
   }
   function applyCC() {
     if (!R.ytReady) return;
@@ -372,7 +373,7 @@
   };
   R.stop = function () {
     R.token++;
-    clearTimeout(slotT); clearTimeout(revealT); clearTimeout(revealT2); clearInterval(pollT);
+    clearTimeout(slotT); clearTimeout(revealT); clearTimeout(revealT2); clearInterval(pollT); R._quiet = false;
     showSrc('none');
     noiseStop();
     R.playing = null;
